@@ -1,6 +1,7 @@
 
 import torch
 from torch import nn
+from config import get_network_from_config
 
 
 
@@ -66,12 +67,13 @@ class DevModel(nn.Module):
         self.in_channels = in_channels
         self.num_classes = num_classes
         self.num_anchors = num_anchors
+        self.network_config = get_network_from_config(num_classes)
         self.layers = self._build_backbone_and_head()
 
     def _build_backbone_and_head(self):
         layers = nn.ModuleList()
         in_channels = self.in_channels
-        for module in DARKNET53_CONFIG:
+        for module in self.network_config:
             if isinstance(module, tuple):
                 input_channels, out_channels, kernel_size, stride_size = module
                 layers.append(ConvBlock(input_channels, out_channels, kernel_size, stride_size))
